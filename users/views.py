@@ -11,7 +11,7 @@ class PersonaViewSet(MaestroViewSet):
     def get_queryset(self):
         personas = super().get_queryset()
         usuario = self.request.user
-        if es_administrador(usuario):
+        if es_administrador(usuario) or usuario.terrenos_administrados.exists():
             return personas
         if not usuario.is_authenticated:
             return personas.none()

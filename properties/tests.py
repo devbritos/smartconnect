@@ -133,21 +133,25 @@ class ViviendaAPITests(APITestCase):
         self.assertTrue(vinculo.estado)
         self.assertEqual(self.asignar_persona().status_code, status.HTTP_400_BAD_REQUEST)
 
-    def test_rol_de_vivienda_no_otorga_administracion_global(self):
+    def test_propietario_administrador_asigna_en_su_vivienda(self):
         self.credencial.delete()
+        self.retirar_administracion_terreno()
         PersonaVivienda.objects.create(
             persona=self.administrador, vivienda=self.vivienda,
             rol=PersonaVivienda.Rol.PROPIETARIO_ADMINISTRADOR,
         )
-        self.assertEqual(self.asignar_persona().status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(self.asignar_persona().status_code, status.HTTP_201_CREATED)
+        self.assertEqual(self.client.patch(self.detalle_url, {'nombre': 'Cambio indebido'}).status_code, 403)
 
-    def test_staff_y_administrador_de_terreno_no_bastan_para_asignar(self):
+    def test_staff_sin_autoridad_contextual_no_basta_para_asignar(self):
         self.credencial.delete()
+        self.retirar_administracion_terreno()
         self.administrador.is_staff = True
         self.assertEqual(self.asignar_persona().status_code, status.HTTP_403_FORBIDDEN)
 
     def test_vinculo_inactivo_no_permite_asignar(self):
         self.credencial.delete()
+        self.retirar_administracion_terreno()
         PersonaVivienda.objects.create(
             persona=self.administrador, vivienda=self.vivienda,
             rol=PersonaVivienda.Rol.PROPIETARIO_ADMINISTRADOR, estado=False,
@@ -156,6 +160,8 @@ class ViviendaAPITests(APITestCase):
 
     def test_administrador_de_otra_vivienda_no_puede_asignar(self):
         self.credencial.delete()
+        self.retirar_administracion_terreno()
+        PersonaVivienda.objects.create(persona=self.administrador, vivienda=self.vivienda, rol='ARRENDATARIO')
         otra_vivienda = Vivienda.objects.create(
             terreno=self.terreno, nombre='Otra casa', numero='2', tipo='Casa',
         )
@@ -165,12 +171,11 @@ class ViviendaAPITests(APITestCase):
         )
         self.assertEqual(self.asignar_persona().status_code, status.HTTP_403_FORBIDDEN)
 
-    def test_api_no_permite_asignar_rol_administrador(self):
+    def test_api_permite_asignar_propietario_administrador_con_autoridad(self):
         self.administrador.is_superuser = True
         respuesta = self.asignar_persona('PROPIETARIO_ADMINISTRADOR')
-        self.assertEqual(respuesta.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertIn('rol', respuesta.data)
-        self.assertFalse(PersonaVivienda.objects.exists())
+        self.assertEqual(respuesta.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(PersonaVivienda.objects.get().rol, 'PROPIETARIO_ADMINISTRADOR')
 
     def test_viviendas_requieren_autenticacion(self):
         self.client.force_authenticate(user=None)
@@ -247,6 +252,8 @@ class ViviendaAPITests(APITestCase):
         self.assertEqual(PersonaVivienda.objects.filter(estado=False).count(), 1)
 
     def test_credencial_inactiva_o_de_otro_tipo_no_permite_gestionar(self):
+        self.retirar_administracion_terreno()
+        PersonaVivienda.objects.create(persona=self.administrador, vivienda=self.vivienda, rol='ARRENDATARIO')
         for tipo, estado in [('ADMINISTRADOR', False), ('RESIDENTE', True)]:
             with self.subTest(tipo=tipo, estado=estado):
                 self.credencial.tipo = tipo
@@ -256,6 +263,8 @@ class ViviendaAPITests(APITestCase):
 
     def test_sin_credencial_solo_puede_consultar(self):
         self.credencial.delete()
+        self.retirar_administracion_terreno()
+        PersonaVivienda.objects.create(persona=self.administrador, vivienda=self.vivienda, rol='ARRENDATARIO')
         self.assertEqual(self.client.get(self.lista_url).status_code, status.HTTP_200_OK)
         self.assertEqual(self.client.get(self.detalle_url).status_code, status.HTTP_200_OK)
         self.comprobar_gestion_denegada()
@@ -273,4 +282,9 @@ class ViviendaAPITests(APITestCase):
         self.vivienda.refresh_from_db()
         self.assertTrue(self.vivienda.estado)
         self.assertEqual(Vivienda.objects.count(), 1)
-        self.assertFalse(PersonaVivienda.objects.exists())
+        self.assertEqual(PersonaVivienda.objects.count(), 1)
+
+    def retirar_administracion_terreno(self):
+        otro, _ = Persona.objects.get_or_create(username='otro_admin', defaults={'rut': 'otro', 'email': 'otro@example.com'})
+        self.terreno.administrador = otro
+        self.terreno.save()

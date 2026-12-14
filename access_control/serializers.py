@@ -8,6 +8,7 @@ from .models import AutorizacionAcceso, PuntosAcceso
 
 class PuntoAccesoSerializer(serializers.ModelSerializer):
     """Datos de un punto de acceso y del terreno al que pertenece."""
+    nombre = serializers.CharField(min_length=3, max_length=100)
 
     class Meta:
         model = PuntosAcceso

@@ -3,6 +3,7 @@ from core.models import BaseModel
 from django.contrib.auth.models import AbstractUser
 # Create your models here.
 class Persona(AbstractUser, BaseModel):
+    creada_por = models.ForeignKey('self', null=True, blank=True, on_delete=models.SET_NULL, related_name='personas_creadas')
     REQUIRED_FIELDS = ['email', 'rut']
 
     rut = models.CharField(max_length=12, unique=True)
