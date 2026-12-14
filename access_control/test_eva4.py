@@ -1,19 +1,21 @@
 from datetime import timedelta
 from concurrent.futures import ThreadPoolExecutor
+
 from django.contrib.auth.hashers import make_password
 from django.core.cache import cache
 from django.db import close_old_connections
 from django.test import override_settings, TransactionTestCase, skipUnlessDBFeature
 from django.utils import timezone
 from rest_framework.test import APITestCase, APIClient
+
 from properties.models import Terreno, Vivienda, PersonaVivienda
 from users.models import Persona, Credencial
 from logs.models import RegistroAcceso
-from .models import AutorizacionAcceso, PuntosAcceso, Invitacion, CambioDuracion
+from .models import AutorizacionAcceso, PuntosAcceso, Invitacion, CredencialRFID, DispositivoLector, CambioDuracion
 from .services import canjear_invitacion
 
-class EVA4Tests(APITestCase):
 
+class EVA4Tests(APITestCase):
     @classmethod
     def setUpTestData(cls):
         cls.admin = Persona.objects.create_user(username='admin', rut='1', email='admin@test.cl')
@@ -30,7 +32,11 @@ class EVA4Tests(APITestCase):
         cls.vivienda = Vivienda.objects.create(terreno=cls.terreno, nombre='Casa principal')
         PersonaVivienda.objects.create(persona=cls.residente, vivienda=cls.vivienda, rol='PROPIETARIO_ADMINISTRADOR')
         for persona in (cls.residente, cls.trabajador):
-            AutorizacionAcceso.objects.create(persona=persona, punto_acceso=cls.punto, fecha_inicio=timezone.now() - timedelta(days=1), fecha_fin=timezone.now() + timedelta(days=1))
+            AutorizacionAcceso.objects.create(persona=persona, punto_acceso=cls.punto,
+                fecha_inicio=timezone.now()-timedelta(days=1), fecha_fin=timezone.now()+timedelta(days=1))
+        cls.tarjeta = CredencialRFID.objects.create(persona=cls.trabajador, uid='UID-TRABAJADOR')
+        cls.lector = DispositivoLector.objects.create(nombre='Lector simulado', acceso=cls.punto,
+                                                    clave_hash=make_password('clave-dispositivo-de-prueba'))
 
     def setUp(self):
         cache.clear()
@@ -43,7 +49,9 @@ class EVA4Tests(APITestCase):
 
     def canjear(self, invitacion, acceso=None):
         cliente = APIClient()
-        return cliente.post('/api/accesos/invitacion/', {'codigo_qr': invitacion['codigo_qr'], 'acceso': acceso or self.punto.pk}, format='json')
+        return cliente.post('/api/accesos/invitacion/', {
+            'codigo_qr': invitacion['codigo_qr'], 'acceso': acceso or self.punto.pk,
+        }, format='json')
 
     def test_movil_permitido_denegado_y_trabajador_sin_vivienda(self):
         self.client.force_authenticate(self.trabajador)
@@ -53,6 +61,24 @@ class EVA4Tests(APITestCase):
             self.assertEqual(respuesta.status_code, 201)
             registro = RegistroAcceso.objects.get(pk=respuesta.data['id'])
             self.assertEqual((registro.resultado, registro.medio, registro.persona), (resultado, 'movil', self.trabajador))
+
+    def test_uid_permitido_bloqueado_y_desconocido_persisten(self):
+        self.client.credentials(HTTP_AUTHORIZATION=f'Device {self.lector.pk}:clave-dispositivo-de-prueba')
+        for uid, activa, resultado in [('UID-TRABAJADOR', True, 'PERMITIDO'), ('UID-TRABAJADOR', False, 'DENEGADO'), ('DESCONOCIDO', True, 'DENEGADO')]:
+            CredencialRFID.objects.filter(pk=self.tarjeta.pk).update(estado=activa)
+            respuesta = self.client.post('/api/accesos/uid/', {'uid': uid, 'acceso': self.punto.pk}, format='json')
+            self.assertEqual(respuesta.status_code, 201, respuesta.data)
+            registro = RegistroAcceso.objects.get(pk=respuesta.data['id'])
+            self.assertEqual((registro.resultado, registro.medio), (resultado, 'uid'))
+            self.assertEqual(registro.persona, self.trabajador if uid == 'UID-TRABAJADOR' else None)
+
+    def test_uid_no_acepta_jwt_ni_lector_de_otra_puerta(self):
+        for credencial in ['', 'Bearer token-residente']:
+            self.client.credentials(HTTP_AUTHORIZATION=credencial)
+            self.assertEqual(self.client.post('/api/accesos/uid/', {'uid': self.tarjeta.uid, 'acceso': self.punto.pk}).status_code, 401)
+        self.client.credentials(HTTP_AUTHORIZATION=f'Device {self.lector.pk}:clave-dispositivo-de-prueba')
+        self.assertEqual(self.client.post('/api/accesos/uid/', {'uid': self.tarjeta.uid, 'acceso': self.puerta.pk}).status_code, 403)
+        self.assertEqual(RegistroAcceso.objects.count(), 0)
 
     def test_qr_uso_unico_persistencia_y_privacidad(self):
         invitacion = self.invitar()
@@ -86,7 +112,7 @@ class EVA4Tests(APITestCase):
     def test_vencida_revocada_y_no_reactivacion(self):
         for estado in ('vencida', 'revocada', 'utilizada'):
             invitacion = self.invitar()
-            cambios = {{'vencida': 'vence_en', 'revocada': 'revocada_en', 'utilizada': 'utilizada_en'}[estado]: timezone.now() - timedelta(minutes=1)}
+            cambios = { {'vencida': 'vence_en', 'revocada': 'revocada_en', 'utilizada': 'utilizada_en'}[estado]: timezone.now()-timedelta(minutes=1)}
             Invitacion.objects.filter(pk=invitacion['id']).update(**cambios)
             self.assertEqual(self.canjear(invitacion).data['resultado'], 'denegado')
             self.client.force_authenticate(self.admin)
@@ -107,7 +133,7 @@ class EVA4Tests(APITestCase):
         respuesta = self.client.patch(f"/api/invitaciones/{anterior['id']}/duracion/", {'duracion_minutos': 90})
         self.assertEqual(respuesta.status_code, 200, respuesta.data)
         invitacion.refresh_from_db()
-        self.assertEqual(invitacion.vence_en - invitacion.emitida_en, timedelta(minutes=90))
+        self.assertEqual(invitacion.vence_en-invitacion.emitida_en, timedelta(minutes=90))
         self.assertEqual(invitacion.codigo_qr, anterior['codigo_qr'])
         self.assertEqual(CambioDuracion.objects.count(), 2)
         self.assertEqual(self.canjear(anterior).data['resultado'], 'permitido')
@@ -156,6 +182,17 @@ class EVA4Tests(APITestCase):
         self.assertEqual(self.client.post('/api/acceso/', {'terreno': self.ajeno.pk, 'nombre': 'Acceso ilegal', 'tipo': 'Puerta'}).status_code, 403)
         self.assertEqual(self.client.patch(f'/api/acceso/{self.punto.pk}/', {'terreno': self.ajeno.pk}).status_code, 403)
 
+    def test_tarjetas_unicas_y_gestion_dentro_del_ambito(self):
+        self.client.force_authenticate(self.admin)
+        datos = {'persona': self.trabajador.pk, 'uid': 'TARJETA-NUEVA', 'estado': True}
+        respuesta = self.client.post('/api/credenciales-rfid/', datos)
+        self.assertEqual(respuesta.status_code, 201, respuesta.data)
+        self.assertEqual(self.client.post('/api/credenciales-rfid/', datos).status_code, 400)
+        self.assertEqual(self.client.patch(f"/api/credenciales-rfid/{respuesta.data['id']}/", {'estado': False}).status_code, 200)
+        self.client.force_authenticate(self.otro)
+        self.assertEqual(self.client.get('/api/credenciales-rfid/').data['count'], 0)
+        self.assertEqual(self.client.post('/api/credenciales-rfid/', {**datos, 'uid': 'TARJETA-ILEGAL'}).status_code, 403)
+
     def test_cuerpos_invalidos_y_sin_autenticacion_no_crean_intentos(self):
         self.assertEqual(self.client.post('/api/accesos/movil/', {'acceso': self.punto.pk}).status_code, 401)
         self.assertEqual(self.client.post('/api/accesos/invitacion/', {'acceso': self.punto.pk}).status_code, 400)
@@ -197,7 +234,7 @@ class EVA4Tests(APITestCase):
     def test_canje_publico_limita_intentos(self):
         from .invitations import CanjeInvitacionView
         from rest_framework.throttling import ScopedRateThrottle
-
+        # La tasa se fija aquí para no depender del cache de api_settings entre tests.
         class LimiteDos(ScopedRateThrottle):
             THROTTLE_RATES = {'canje_qr': '2/min'}
         from unittest.mock import patch
@@ -206,17 +243,17 @@ class EVA4Tests(APITestCase):
                 self.assertEqual(self.canjear({'codigo_qr': 'desconocido'}).status_code, 201)
             self.assertEqual(self.canjear({'codigo_qr': 'desconocido'}).status_code, 429)
 
-class CanjeConcurrenteTests(TransactionTestCase):
 
+class CanjeConcurrenteTests(TransactionTestCase):
     @skipUnlessDBFeature('has_select_for_update')
     def test_dos_canjes_simultaneos_un_solo_exito(self):
         from threading import Barrier
         admin = Persona.objects.create_user(username='admin', rut='1', email='admin@test.cl')
         terreno = Terreno.objects.create(nombre='Terreno prueba', administrador=admin)
         punto = PuntosAcceso.objects.create(nombre='Portón prueba', terreno=terreno)
-        invitacion = Invitacion.objects.create(solicitante=admin, nombre_invitado='Camila Soto', acceso=punto, duracion_minutos=30, vence_en=timezone.now() + timedelta(minutes=30))
+        invitacion = Invitacion.objects.create(solicitante=admin, nombre_invitado='Camila Soto', acceso=punto,
+            duracion_minutos=30, vence_en=timezone.now()+timedelta(minutes=30))
         barrera = Barrier(2)
-
         def canje():
             close_old_connections()
             try:

@@ -8,6 +8,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from access_control.models import AutorizacionAcceso, PuntosAcceso
+from access_control.models import CredencialRFID
 from access_control.services import registrar_acceso
 from logs.models import RegistroAcceso
 from properties.models import PersonaVivienda, Terreno, TrabajadorTerreno, Vivienda
@@ -94,6 +95,8 @@ class Command(BaseCommand):
         )
         self.autorizar(cuentas['residente'], puntos[0], ahora)
         self.autorizar(cuentas['trabajador'], puntos[0], ahora)
+        CredencialRFID.objects.get_or_create(uid='DEMO-UID-TRABAJADOR', defaults={'persona': cuentas['trabajador']})
+        CredencialRFID.objects.get_or_create(uid='DEMO-UID-BLOQUEADA', defaults={'persona': cuentas['residente'], 'estado': False})
         # Dos puntos del mismo terreno: el vínculo de vivienda no autoriza al segundo.
         for nombre, punto, cantidad in [('residente', puntos[0], 12), ('residente', puntos[1], 12),
                                         ('trabajador', puntos[0], 1), ('sin_permiso', puntos[0], 1),

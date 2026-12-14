@@ -41,8 +41,17 @@ class AutorizacionAcceso(BaseModel):
         return f"{self.persona} - {self.punto_acceso}"
 
 
+class CredencialRFID(BaseModel):
+    persona = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='tarjetas_rfid')
+    uid = models.CharField(max_length=128, unique=True)
+    estado = models.BooleanField(default=True)
 
 
+class DispositivoLector(BaseModel):
+    nombre = models.CharField(max_length=100)
+    acceso = models.ForeignKey(PuntosAcceso, on_delete=models.PROTECT, related_name='lectores')
+    clave_hash = models.CharField(max_length=128)
+    estado = models.BooleanField(default=True)
 
 
 class Invitacion(BaseModel):
