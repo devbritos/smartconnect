@@ -20,6 +20,8 @@ class HistorialPagination(PageNumberPagination):
 
 
 class HistorialViewSet(ReadOnlyModelViewSet):
+    ordering_fields = ['id', 'fecha', 'resultado', 'medio', 'persona', 'punto_acceso']
+    ordering = ['-fecha', '-id']
     serializer_class = RegistroAccesoSerializer
     pagination_class = HistorialPagination
     permission_classes = [IsAuthenticated]
