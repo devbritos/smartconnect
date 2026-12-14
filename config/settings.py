@@ -13,6 +13,8 @@ from dotenv import load_dotenv
 
 import os
 from pathlib import Path
+from django.core.exceptions import ImproperlyConfigured
+from django.core.management.utils import get_random_secret_key
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -22,10 +24,14 @@ load_dotenv(BASE_DIR / ".env")  # Load environment variables from .env file
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-i^!9(u&16z1m76x8yj9q6f5)-_hy601u!*@$a8se0pe6+$$l@*'
+DEBUG = os.getenv('DJANGO_DEBUG', 'True').lower() == 'true'
+SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', '')
+if not SECRET_KEY:
+    if not DEBUG:
+        raise ImproperlyConfigured('Configura DJANGO_SECRET_KEY con DEBUG=False.')
+    SECRET_KEY = get_random_secret_key()
 
 REST_FRAMEWORK = {
-    "DEFAULT_THROTTLE_RATES": {"canje_qr": "20/min"},
     'DEFAULT_AUTHENTICATION_CLASSES': [
         "rest_framework_simplejwt.authentication.JWTAuthentication",
     ],
@@ -34,13 +40,13 @@ REST_FRAMEWORK = {
     ],
     "DEFAULT_PAGINATION_CLASS": "core.pagination.Paginacion",
     "DEFAULT_FILTER_BACKENDS": ["core.pagination.OrdenamientoEstable"],
-"PAGE_SIZE": 10,
-    }
+    "DEFAULT_THROTTLE_RATES": {"canje_qr": "20/min"},
+    "PAGE_SIZE": 10,
+}
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
-
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [x.strip() for x in os.getenv('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',') if x.strip()]
+PROJECT_AUTHORS = [x.strip() for x in os.getenv('PROJECT_AUTHORS', 'Alan Rodriguez,Lukas Villagra').split(',') if x.strip()]
 
 
 # Application definition
@@ -96,7 +102,7 @@ WSGI_APPLICATION = 'config.wsgi.application'
 
 DATABASES = {
     'default': {
-        'ENGINE': "django.db.backends.mysql",
+        'ENGINE': os.getenv('DB_ENGINE', 'django.db.backends.mysql'),
         'NAME': os.getenv('DB_NAME'),
         'USER': os.getenv('DB_USER'),
         'PASSWORD': os.getenv('DB_PASSWORD'),
@@ -145,6 +151,7 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = 'static/'
+STATIC_ROOT = "/var/www/smartconnect/static/"
 
 
 # Email
@@ -155,5 +162,3 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
-
-PROJECT_AUTHORS = [x.strip() for x in os.getenv('PROJECT_AUTHORS', 'Alan Rodriguez,Lukas Villagra').split(',') if x.strip()]
