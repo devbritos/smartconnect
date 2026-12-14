@@ -12,6 +12,7 @@ class Terreno(BaseModel):
     administrador = models.ForeignKey('users.Persona',
      on_delete=models.PROTECT, 
      related_name='terrenos_administrados')
+
     
     def __str__(self):
         return self.nombre
@@ -44,10 +45,21 @@ class PersonaVivienda(BaseModel):
     rol = models.CharField(max_length=30, choices=Rol.choices)
     estado = models.BooleanField(default=True)
 
+    vinculo_activo = models.GeneratedField(
+        expression=models.Case(
+            models.When(estado=True, then=models.Value(1)),
+            default=models.Value(None),
+            output_field=models.IntegerField(),
+        ),
+        output_field=models.IntegerField(),
+        db_persist=True,
+        null=True,
+    )
+
     class Meta:
         constraints = [
             models.UniqueConstraint(
-                fields=['persona', 'vivienda'], condition=models.Q(estado=True),
+                fields=['persona', 'vivienda', 'vinculo_activo'],
                 name='persona_vivienda_activa_unica',
             ),
         ]
