@@ -175,7 +175,7 @@ class OperacionHistorialTests(APITestCase):
 
     def test_autorizaciones_permisos_y_validacion(self):
         self.client.force_authenticate(self.trabajador)
-        self.assertEqual(self.client.get('/api/autorizaciones/').data, [])
+        self.assertEqual(self.client.get('/api/autorizaciones/').data['results'], [])
         self.assertEqual(self.client.post('/api/autorizaciones/', {}).status_code, 403)
         self.client.force_authenticate(self.admin)
         url = f'/api/autorizaciones/{self.autorizacion.pk}/'
