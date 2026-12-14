@@ -3,6 +3,12 @@ from core.models import BaseModel
 from django.contrib.auth.models import AbstractUser
 from users.models import Persona
 from properties.models import Vivienda, Terreno
+import secrets
+from django.conf import settings
+
+
+def generar_codigo():
+    return secrets.token_urlsafe(32)
 # Create your models here.
 
 
@@ -33,4 +39,44 @@ class AutorizacionAcceso(BaseModel):
 
     def __str__(self):
         return f"{self.persona} - {self.punto_acceso}"
+
+
+
+
+
+
+class Invitacion(BaseModel):
+    solicitante = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='invitaciones')
+    nombre_invitado = models.CharField(max_length=150)
+    acceso = models.ForeignKey(PuntosAcceso, on_delete=models.PROTECT, related_name='invitaciones')
+    codigo_qr = models.CharField(max_length=64, unique=True, default=generar_codigo, editable=False)
+    emitida_en = models.DateTimeField(auto_now_add=True)
+    duracion_minutos = models.PositiveIntegerField()
+    vence_en = models.DateTimeField()
+    utilizada_en = models.DateTimeField(null=True, blank=True)
+    revocada_en = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [models.CheckConstraint(
+            condition=models.Q(duracion_minutos__gte=1, duracion_minutos__lte=1440),
+            name='invitacion_duracion_1_1440',
+        )]
+
+    @property
+    def estado(self):
+        from django.utils import timezone
+        if self.utilizada_en:
+            return 'utilizada'
+        if self.revocada_en:
+            return 'revocada'
+        return 'vencida' if self.vence_en <= timezone.now() else 'vigente'
+
+
+class CambioDuracion(models.Model):
+    terreno = models.ForeignKey(Terreno, on_delete=models.PROTECT, related_name='cambios_duracion')
+    invitacion = models.ForeignKey(Invitacion, on_delete=models.PROTECT, null=True, blank=True, related_name='cambios_duracion')
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    fecha = models.DateTimeField(auto_now_add=True)
+    anterior = models.PositiveIntegerField()
+    nueva = models.PositiveIntegerField()
 
