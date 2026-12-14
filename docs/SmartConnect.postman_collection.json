@@ -1,7 +1,7 @@
 {
   "info": {
-    "name": "SmartConnect U3 Clase 4",
-    "description": "Coleccion Postman importable en Apidog. Completar variables locales con la salida de seed_demo; copiar access de cada login. Sin tokens ni contrasenas guardados. Ver docs/DEMOSTRACION.md.",
+    "name": "SmartConnect EVA IV - UID, m?vil y QR",
+    "description": "Colecci?n importable en Apidog. Variables secretas vac?as; configurar en entorno privado. Ver docs/EVA4.md y docs/EC2.md. No exportar c?digos QR activos, claves de lector ni tokens.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -87,6 +87,31 @@
     },
     {
       "key": "password_trabajador",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "lector_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "lector_clave",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "invitacion_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "codigo_qr",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "refresh_token",
       "value": "",
       "type": "string"
     }
@@ -914,6 +939,592 @@
                   "type": "string"
                 }
               ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "EVA IV - integraci?n final",
+      "item": [
+        {
+          "name": "Informaci?n p?blica",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/info/",
+            "description": "200. Verificar todos los integrantes.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Renovar JWT",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/token/refresh/",
+            "description": "200. Guardar access privadamente.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"refresh\":\"{{refresh_token}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "UID permitido: trabajador sin vivienda",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Device {{lector_id}}:{{lector_clave}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/accesos/uid/",
+            "description": "201 PERMITIDO. Verificar id en historial del admin.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"uid\":\"DEMO-UID-TRABAJADOR\",\"acceso\":{{acceso_permitido}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "UID denegado: tarjeta bloqueada",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Device {{lector_id}}:{{lector_clave}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/accesos/uid/",
+            "description": "201 DENEGADO. Se conserva titular y motivo.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"uid\":\"DEMO-UID-BLOQUEADA\",\"acceso\":{{acceso_permitido}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "M?vil permitido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/accesos/movil/",
+            "description": "201 PERMITIDO. Identidad del JWT.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_residente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"acceso\":{{acceso_permitido}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "M?vil denegado: segunda puerta",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/accesos/movil/",
+            "description": "201 DENEGADO; mismo terreno no concede permiso.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_residente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"acceso\":{{acceso_denegado}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Crear invitaci?n",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/invitaciones/",
+            "description": "201. Copiar id a invitacion_id y codigo_qr a variable privada. Duraci?n inicial 30 minutos.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_residente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nombre_invitado\":\"Camila Soto\",\"acceso\":{{acceso_permitido}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Descargar imagen QR",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/invitaciones/{{invitacion_id}}/qr/",
+            "description": "200 image/svg+xml. No consume. Requiere JWT de solicitante/admin.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_residente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "QR puerta incorrecta",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/accesos/invitacion/",
+            "description": "201 denegado, sin datos personales, no consume.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"codigo_qr\":\"{{codigo_qr}}\",\"acceso\":{{acceso_denegado}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "QR permitido: primer canje",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/accesos/invitacion/",
+            "description": "201 permitido, invitacion_estado utilizada. Guardar intento_id y verificar historial.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"codigo_qr\":\"{{codigo_qr}}\",\"acceso\":{{acceso_permitido}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "QR denegado: reutilizaci?n",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/accesos/invitacion/",
+            "description": "Repetir mismo c?digo: 201 denegado sin persona. Segundo intento persistido.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"codigo_qr\":\"{{codigo_qr}}\",\"acceso\":{{acceso_permitido}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Predeterminado 60 minutos",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/terrenos/{{terreno_propio}}/duracion-invitaciones/",
+            "description": "200. Solo nuevas invitaciones cambian. Cambio auditado.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"duracion_minutos\":60}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Ajustar invitaci?n vigente a 90 minutos",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/invitaciones/{{invitacion_id}}/duracion/",
+            "description": "Crear otra invitaci?n antes. Conserva c?digo y emisi?n; utilizada/vencida/revocada da 400.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"duracion_minutos\":90}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Rechazo duraci?n sin permiso",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/invitaciones/{{invitacion_id}}/duracion/",
+            "description": "403 para solicitante que no administra terreno.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_residente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"duracion_minutos\":60}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Rechazo duraci?n inv?lida",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/invitaciones/{{invitacion_id}}/duracion/",
+            "description": "400, sin cambio ni auditor?a nueva.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"duracion_minutos\":0}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Revocar invitaci?n vigente",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/api/invitaciones/{{invitacion_id}}/revocar/",
+            "description": "200. Crear invitaci?n nueva antes; luego canjear y comprobar denegado.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_residente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "QR desconocido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/accesos/invitacion/",
+            "description": "201 denegado, intento sin persona ni invitaci?n.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"codigo_qr\":\"codigo-ficticio-inexistente\",\"acceso\":{{acceso_permitido}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Historial de seis escenarios",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/historial/?ordering=-fecha&page_size=10",
+            "description": "Ver medio, resultado, motivo e identidad; nunca c?digo ni token. Para QR se registra invitado y solicitante.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Maestro p?gina 1 ascendente",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/acceso/?ordering=nombre&page=1&page_size=5",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Maestro p?gina 2 ascendente",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/acceso/?ordering=nombre&page=2&page_size=5",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Maestro descendente",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/acceso/?ordering=-nombre&page=1&page_size=5",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "404 ruta JSON con DEBUG=False",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/ruta-inexistente/",
+            "description": "",
+            "auth": {
+              "type": "noauth"
             }
           },
           "response": []

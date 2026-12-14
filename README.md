@@ -1,4 +1,38 @@
-# SmartConnect — Unidad 3, Clase 4
+# SmartConnect — Evaluación Sumativa IV
+
+## Integración nueva: UID, QR y preparación de EC2
+
+Estado y contratos: [docs/EVA4.md](docs/EVA4.md).
+Configuración de AWS: [docs/EC2.md](docs/EC2.md).
+Integrantes: **Alan Rodriguez y Lukas Villagra**. Servidor: **Amazon Linux**, IP
+**52.0.242.66**, BD **MariaDB** mediante backend MySQL. URL HTTPS: **pendiente**.
+La integración está preparada localmente; no se ha desplegado desde este equipo.
+
+Nuevas rutas: `/api/info/`, `/api/accesos/movil/`, `/api/accesos/uid/`,
+`/api/accesos/invitacion/`, `/api/invitaciones/` y `/api/credenciales-rfid/`.
+El canje QR es público, de uso único y registra su resultado. La imagen QR
+requiere JWT del solicitante o del administrador del terreno. La apertura se simula.
+
+Todos los listados usan `{count,next,previous,results}`, `page`, `page_size`
+(10 por defecto, máximo 100) y `ordering`. Los administradores de terreno
+gestionan su ámbito; el propietario administrador asigna personas a su vivienda.
+La credencial administrativa global ya no permite gestionar terrenos ajenos.
+
+Se confirmó MariaDB en EC2. El motor conserva `django.db.backends.mysql`,
+compartido por MariaDB y MySQL. `.env.example` usa ese motor y puerto 3306.
+Instalar `requirements-mysql.txt`, también para reproducir MariaDB localmente.
+PostgreSQL queda como alternativa explícita con su motor/puerto y `requirements.txt`.
+**No se convierte ni migra
+información entre motores.** No modificar la BD real hasta revisar el plan.
+
+Definir `DJANGO_SECRET_KEY` aleatoria y persistente en `.env` incluso en local;
+sin ella el modo desarrollo genera una clave temporal por proceso y los tokens
+no sobreviven reinicios. En EC2 usar `config.settings_produccion`, que exige
+clave externa y fuerza DEBUG=False. `PROJECT_AUTHORS` recibe todos los nombres
+separados por coma para `/api/info/`.
+
+Las secciones siguientes describen la base acumulada; las reglas de la nueva
+integración se detallan en EVA4.md cuando reemplazan un contrato anterior.
 
 Las fechas de `/api/autorizaciones/` se envían y se muestran solo como
 `AAAA-MM-DD`, sin horas. Ejemplo: `"fecha_inicio": "2026-12-03"`,
@@ -14,13 +48,13 @@ Implementación basada en `U3_Clase4_Semillas_Accesos_Historial_TI3041.pdf`.
 
 ## Instalación y carga
 
-Desde PowerShell, con Python y PostgreSQL disponibles:
+Desde PowerShell, con Python y MariaDB disponibles:
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements-mysql.txt
 Copy-Item .env.example .env
-# Editar .env con los datos de tu PostgreSQL y crear la base indicada.
+# Editar .env con los datos de tu MariaDB y crear la base indicada.
 .\.venv\Scripts\python.exe manage.py migrate
 .\.venv\Scripts\python.exe manage.py seed_demo
 .\.venv\Scripts\python.exe manage.py runserver
