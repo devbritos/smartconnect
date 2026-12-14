@@ -1,0 +1,924 @@
+{
+  "info": {
+    "name": "SmartConnect U3 Clase 4",
+    "description": "Coleccion Postman importable en Apidog. Completar variables locales con la salida de seed_demo; copiar access de cada login. Sin tokens ni contrasenas guardados. Ver docs/DEMOSTRACION.md.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000",
+      "type": "string"
+    },
+    {
+      "key": "demo_password",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "acceso_permitido",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "acceso_denegado",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "acceso_otro_terreno",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "persona_residente",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "terreno_propio",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "terreno_ajeno",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "intento_propio",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "intento_ajeno",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "token_residente",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "token_trabajador",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "token_sin_permiso",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "token_admin",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "token_admin_otro",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "password_residente",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "password_trabajador",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Login",
+      "item": [
+        {
+          "name": "Login residente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/token/",
+            "description": "Esperado 200. Copiar access a token_residente. No exportar tokens ni password.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"hec.residente\", \"password\": \"{{password_residente}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login trabajador",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/token/",
+            "description": "Esperado 200. Copiar access a token_trabajador. No exportar tokens ni password.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"e.hidalgo\", \"password\": \"{{password_trabajador}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login sin_permiso",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/token/",
+            "description": "Esperado 200. Copiar access a token_sin_permiso. No exportar tokens ni password.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"demo_sin_permiso\", \"password\": \"{{demo_password}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/token/",
+            "description": "Esperado 200. Copiar access a token_admin. No exportar tokens ni password.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"demo_admin\", \"password\": \"{{demo_password}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login admin_otro",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/token/",
+            "description": "Esperado 200. Copiar access a token_admin_otro. No exportar tokens ni password.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"demo_admin_otro\", \"password\": \"{{demo_password}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02 Operacion",
+      "item": [
+        {
+          "name": "Residente permitido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/intentos-acceso/",
+            "description": "Esperado 201 y resultado PERMITIDO. Verificar registro en BD.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_residente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"acceso\": {{acceso_permitido}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Residente denegado en otro punto",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/intentos-acceso/",
+            "description": "Esperado 201 y resultado DENEGADO. Verificar registro en BD.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_residente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"acceso\": {{acceso_denegado}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Trabajador permitido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/intentos-acceso/",
+            "description": "Esperado 201 y resultado PERMITIDO. Verificar registro en BD.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_trabajador}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"acceso\": {{acceso_permitido}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Usuario sin permiso",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/intentos-acceso/",
+            "description": "Esperado 201 y resultado DENEGADO. Verificar registro en BD.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_sin_permiso}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"acceso\": {{acceso_permitido}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Sin token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/intentos-acceso/",
+            "description": "Esperado 401, sin crear registro.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"acceso\": {{acceso_permitido}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Falta acceso",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/intentos-acceso/",
+            "description": "Esperado 400.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_residente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Acceso inexistente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/intentos-acceso/",
+            "description": "Esperado 404.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_residente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"acceso\": 2147483647}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Forzar persona",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/intentos-acceso/",
+            "description": "Esperado 400. La persona se obtiene solo del token.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_residente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"acceso\": {{acceso_permitido}}, \"persona\": {{persona_residente}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Forzar resultado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/intentos-acceso/",
+            "description": "Esperado 400. La decision la calcula el servidor.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_residente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"acceso\": {{acceso_denegado}}, \"resultado\": \"PERMITIDO\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03 Historial y permisos",
+      "item": [
+        {
+          "name": "Historial residente",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/intentos-acceso/",
+            "description": "Esperado 200. Solo sus intentos, aunque sea propietario administrador de vivienda.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_residente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Historial trabajador",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/intentos-acceso/",
+            "description": "Esperado 200. Solo sus intentos.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_trabajador}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Admin pagina 1",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/intentos-acceso/?page=1",
+            "description": "Esperado 200. Diez resultados y enlace next.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Admin pagina 2",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/intentos-acceso/?page=2",
+            "description": "Esperado 200. Segunda pagina sin repetir IDs de la primera.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Admin filtros combinados",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/intentos-acceso/?persona={{persona_residente}}&acceso={{acceso_denegado}}&resultado=denegado&desde=2000-01-01T00:00:00Z&hasta=2099-12-31T23:59:59Z",
+            "description": "Esperado 200. Solo intentos denegados del residente para ese acceso.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Admin terreno ajeno",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/intentos-acceso/?terreno={{terreno_ajeno}}",
+            "description": "Esperado 200 y count 0.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Segundo administrador",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/intentos-acceso/",
+            "description": "Esperado 200. Solo intentos propios o de sus terrenos.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin_otro}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Residente filtra terreno ajeno",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/intentos-acceso/?terreno={{terreno_ajeno}}",
+            "description": "Esperado 200 y count 0.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_residente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Rango invertido",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/intentos-acceso/?desde=2026-12-03T00:00:00Z&hasta=2026-12-01T00:00:00Z",
+            "description": "Esperado 400. Rango invalido.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_residente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Resultado invalido",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/intentos-acceso/?resultado=otro",
+            "description": "Esperado 400. Filtro invalido.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_residente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Detalle propio",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/intentos-acceso/{{intento_propio}}/",
+            "description": "Esperado 200. Completar intento_propio desde el historial del residente.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_residente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Detalle ajeno",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/intentos-acceso/{{intento_ajeno}}/",
+            "description": "Esperado 403. Completar intento_ajeno con un intento del trabajador.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_residente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Alterar intento",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/intentos-acceso/{{intento_propio}}/",
+            "description": "Esperado 405. Registro conservado.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_residente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"resultado\": \"PERMITIDO\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Borrar intento",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base_url}}/api/intentos-acceso/{{intento_propio}}/",
+            "description": "Esperado 405, incluso para administrador.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04 Maestros",
+      "item": [
+        {
+          "name": "Personas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/personas/",
+            "description": "Esperado 200. Se conserva el maestro previo.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Terrenos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/terrenos/",
+            "description": "Esperado 200. Se conserva el maestro previo.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Viviendas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/viviendas/",
+            "description": "Esperado 200. Se conserva el maestro previo.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Accesos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/acceso/",
+            "description": "Esperado 200. Se conserva el maestro previo.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
