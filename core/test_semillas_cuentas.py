@@ -4,7 +4,7 @@ from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.test import TestCase
 
-from access_control.models import AutorizacionAcceso, PuntosAcceso
+from access_control.models import AutorizacionAcceso, PuntosAcceso, CredencialRFID
 from logs.models import RegistroAcceso
 from properties.models import PersonaVivienda, Terreno, TrabajadorTerreno, Vivienda
 from users.models import Credencial, Persona
@@ -17,7 +17,7 @@ class CuentasSemillasTests(TestCase):
     def foto(self):
         return {modelo._meta.label: list(modelo.objects.order_by('pk').values())
                 for modelo in [Persona, Credencial, Terreno, Vivienda, PersonaVivienda,
-                               TrabajadorTerreno, PuntosAcceso, AutorizacionAcceso, RegistroAcceso]}
+                               TrabajadorTerreno, PuntosAcceso, AutorizacionAcceso, RegistroAcceso, CredencialRFID]}
 
     def test_repetir_conserva_cuentas_personalizadas_y_todas_sus_relaciones(self):
         self.cargar()
