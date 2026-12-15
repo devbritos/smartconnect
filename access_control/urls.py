@@ -10,7 +10,6 @@ router = DefaultRouter()
 router.register(r'acceso', PuntoAccesoViewSet, basename='acceso')
 router.register(r'autorizaciones', AutorizacionAccesoViewSet, basename='autorizacion')
 router.register(r'invitaciones', InvitacionViewSet, basename='invitacion')
-router.register(r'credenciales-rfid', basename='credencial-rfid')
 
 urlpatterns = [
     path('accesos/uid/'.as_view(), name='acceso-uid'),
