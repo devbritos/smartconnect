@@ -84,7 +84,7 @@ class IntegracionAPITests(APITestCase):
                 detalle = reverse(f'{nombre}-detail', args=[pk])
                 self.assertTrue(modelo.objects.filter(pk=pk).exists())
                 self.assertEqual(self.client.get(detalle).status_code, 200)
-                self.assertIn(pk, [fila['id'] for fila in self.client.get(lista).data])
+                self.assertIn(pk, [fila['id'] for fila in self.client.get(lista).data['results']])
                 actualizados = {**datos, campo: 'Cambio completo'}
                 self.assertEqual(self.client.put(detalle, actualizados, format='json').status_code, 200)
                 self.assertEqual(getattr(modelo.objects.get(pk=pk), campo), 'Cambio completo')
@@ -146,7 +146,7 @@ class IntegracionAPITests(APITestCase):
         for nombre, ids in esperados.items():
             respuesta = self.client.get(reverse(f'{nombre}-list'))
             self.assertEqual(respuesta.status_code, 200)
-            self.assertEqual([fila['id'] for fila in respuesta.data], ids)
+            self.assertEqual([fila['id'] for fila in respuesta.data['results']], ids)
         for nombre, pk in [
             ('persona', self.ajeno.pk), ('terreno', self.otro_terreno.pk),
             ('vivienda', self.otra_vivienda.pk), ('vivienda', self.vecina.pk),
@@ -160,10 +160,10 @@ class IntegracionAPITests(APITestCase):
             persona=self.residente, vivienda=self.vecina, rol='CONVIVIENTE',
         )
         for nombre in ['terreno', 'acceso']:
-            self.assertEqual(len(self.client.get(reverse(f'{nombre}-list')).data), 1)
+            self.assertEqual(len(self.client.get(reverse(f'{nombre}-list')).data['results']), 1)
         PersonaVivienda.objects.filter(persona=self.residente).update(estado=False)
         for nombre in ['terreno', 'vivienda', 'acceso']:
-            self.assertEqual(self.client.get(reverse(f'{nombre}-list')).data, [])
+            self.assertEqual(self.client.get(reverse(f'{nombre}-list')).data['results'], [])
 
     def test_admin_y_superusuario_consultan_todos_los_registros(self):
         superusuario = Persona.objects.create_superuser(
@@ -175,7 +175,7 @@ class IntegracionAPITests(APITestCase):
             for nombre, modelo, _, _, _ in self.recursos:
                 respuesta = self.client.get(reverse(f'{nombre}-list'))
                 self.assertEqual(respuesta.status_code, 200)
-                self.assertEqual(len(respuesta.data), modelo.objects.count())
+                self.assertEqual(len(respuesta.data['results']), modelo.objects.count())
 
     def test_crear_cuenta_y_renovar_token_para_usarlo(self):
         self.client.force_authenticate(self.admin)
