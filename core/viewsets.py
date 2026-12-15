@@ -16,6 +16,8 @@ class ConflictoDeRelaciones(APIException):
 
 class MaestroViewSet(viewsets.ModelViewSet):
     permission_classes = [ConsultaAutenticadaGestionAdministrativa]
+    ordering_fields = ['id', 'nombre', 'username', 'first_name', 'fecha_inicio', 'fecha_fin']
+    ordering = ['id']
 
     def get_queryset(self):
         queryset = super().get_queryset()
