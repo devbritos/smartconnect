@@ -3,6 +3,7 @@
 ## Integración nueva: UID, QR y preparación de EC2
 
 Estado y contratos: [docs/EVA4.md](docs/EVA4.md).
+Ramas, comandos Git y hashes: [docs/RAMAS_EVA4.md](docs/RAMAS_EVA4.md).
 Configuración de AWS: [docs/EC2.md](docs/EC2.md).
 Integrantes: **Alan Rodriguez y Lukas Villagra**. Servidor: **Amazon Linux**, IP
 **52.0.242.66**, BD **MariaDB** mediante backend MySQL. URL HTTPS: **pendiente**.
