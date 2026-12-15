@@ -45,7 +45,7 @@ class ViviendaAPITests(APITestCase):
         self.assertEqual(self.lista_url, '/api/viviendas/')
         respuesta = self.client.get(self.lista_url)
         self.assertEqual(respuesta.status_code, status.HTTP_200_OK)
-        self.assertEqual(len(respuesta.data), 1)
+        self.assertEqual(len(respuesta.data['results']), 1)
         respuesta = self.client.get(self.detalle_url)
         self.assertEqual(respuesta.status_code, status.HTTP_200_OK)
         self.assertEqual(respuesta.data, {'id': self.vivienda.pk, **self.datos})
@@ -109,7 +109,7 @@ class ViviendaAPITests(APITestCase):
         for nombre in ['persona-list', 'terreno-list']:
             respuesta = self.client.get(reverse(nombre))
             self.assertEqual(respuesta.status_code, status.HTTP_200_OK)
-            self.assertEqual(len(respuesta.data), 1)
+            self.assertEqual(len(respuesta.data['results']), 1)
         self.assertEqual(str(self.administrador), 'Ana Perez')
 
     def asignar_persona(self, rol='CONVIVIENTE'):
