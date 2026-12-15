@@ -7,7 +7,7 @@ class RegistroAccesoSerializer(serializers.ModelSerializer):
     acceso = serializers.IntegerField(source='punto_acceso_id', read_only=True)
     class Meta:
         model = RegistroAcceso
-        fields = ['id', 'persona', 'acceso', 'fecha', 'resultado', 'motivo']
+        fields = ['id', 'persona', 'acceso', 'fecha', 'medio', 'resultado', 'motivo']
         read_only_fields = fields
 
 
