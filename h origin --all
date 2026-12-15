@@ -1,0 +1,51 @@
+* [33madd1cac[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mfeature/documentacion-eva4[m[33m)[m Documenta hashes verificados y comandos de cada rama
+*   [33m2e5a7f4[m Merge branch 'feature/despliegue-ec2' into feature/documentacion-eva4
+[32m|[m[33m\[m  
+[32m|[m *   [33m6663816[m[33m ([m[1;32mfeature/despliegue-ec2[m[33m)[m Merge branch 'feature/acceso-uid' into feature/despliegue-ec2
+[32m|[m [34m|[m[35m\[m  
+[32m|[m [34m|[m *   [33m2ec9a88[m[33m ([m[1;32mfeature/acceso-uid[m[33m)[m Integra correccion QR conservando la ruta del lector UID
+[32m|[m [34m|[m [36m|[m[1;31m\[m  
+[32m|[m [34m|[m [36m|[m * [33mfce7343[m[33m ([m[1;32mfeature/invitaciones-qr[m[33m)[m Mantiene rutas UID fuera de la rama de invitaciones QR
+* [34m|[m [36m|[m [1;31m|[m [33m3c59aee[m Merge branch 'feature/despliegue-ec2' into feature/documentacion-eva4
+[1;32m|[m[34m\[m[34m|[m [36m|[m [1;31m|[m 
+[1;32m|[m * [36m|[m [1;31m|[m [33m965990b[m Merge branch 'feature/acceso-uid' into feature/despliegue-ec2
+[1;32m|[m [1;34m|[m[36m\[m[36m|[m [1;31m|[m 
+[1;32m|[m [1;34m|[m * [1;31m|[m [33m2cbd36b[m Integra correcciones anteriores en acceso-uid
+[1;32m|[m [1;34m|[m [1;36m|[m[1;31m\[m[1;31m|[m 
+[1;32m|[m [1;34m|[m [1;36m|[m * [33m37279d4[m Corrige verificacion aislada de invitaciones-qr
+[1;32m|[m [1;34m|[m [1;36m|[m *   [33ma003668[m Merge branch 'feature/historial-multimedio' into feature/invitaciones-qr
+[1;32m|[m [1;34m|[m [1;36m|[m [32m|[m[33m\[m  
+[1;32m|[m [1;34m|[m [1;36m|[m [32m|[m *   [33m3c8e345[m[33m ([m[1;32mfeature/historial-multimedio[m[33m)[m Merge branch 'feature/paginacion-ordenamiento' into feature/historial-multimedio
+[1;32m|[m [1;34m|[m [1;36m|[m [32m|[m [34m|[m[35m\[m  
+[1;32m|[m [1;34m|[m [1;36m|[m [32m|[m [34m|[m * [33m17f54f4[m[33m ([m[1;32mfeature/paginacion-ordenamiento[m[33m)[m Corrige verificacion aislada de paginacion-ordenamiento
+[1;32m|[m [1;34m|[m [1;36m|[m [32m|[m [34m|[m *   [33mea6adfc[m Merge branch 'feature/permisos-contextuales' into feature/paginacion-ordenamiento
+[1;32m|[m [1;34m|[m [1;36m|[m [32m|[m [34m|[m [36m|[m[1;31m\[m  
+[1;32m|[m [1;34m|[m [1;36m|[m [32m|[m [34m|[m [36m|[m *   [33mbf1d6d4[m[33m ([m[1;32mfeature/permisos-contextuales[m[33m)[m Integra correcciones anteriores en permisos-contextuales
+[1;32m|[m [1;34m|[m [1;36m|[m [32m|[m [34m|[m [36m|[m [1;32m|[m[1;33m\[m  
+[1;32m|[m [1;34m|[m [1;36m|[m [32m|[m [34m|[m [36m|[m [1;32m|[m * [33mc236fab[m[33m ([m[1;32mfeature/info-proyecto[m[33m)[m Corrige migracion heredada y pruebas paginadas de la base
+* [1;34m|[m [1;36m|[m [32m|[m [34m|[m [36m|[m [1;32m|[m [1;33m|[m [33m8e1e7f9[m[33m ([m[1;31morigin/feature/documentacion-eva4[m[33m)[m Documenta contratos pruebas modelo y despliegue de EVA4
+[1;34m|[m[1;34m/[m [1;36m/[m [32m/[m [34m/[m [36m/[m [1;32m/[m [1;33m/[m  
+* [1;36m/[m [32m/[m [34m/[m [36m/[m [1;32m/[m [1;33m/[m [33m7f92906[m[33m ([m[1;31morigin/feature/despliegue-ec2[m[33m)[m Prepara configuracion segura y servicios para EC2
+[1;36m|[m[1;36m/[m [32m/[m [34m/[m [36m/[m [1;32m/[m [1;33m/[m  
+* [32m/[m [34m/[m [36m/[m [1;32m/[m [1;33m/[m [33m7b966a5[m[33m ([m[1;31morigin/feature/acceso-uid[m[33m)[m Agrega tarjetas RFID y autenticacion de lectores por puerta
+[32m|[m[32m/[m [34m/[m [36m/[m [1;32m/[m [1;33m/[m  
+* [34m/[m [36m/[m [1;32m/[m [1;33m/[m [33m407baf8[m[33m ([m[1;31morigin/feature/invitaciones-qr[m[33m)[m Implementa invitaciones QR de uso unico con duracion y auditoria
+[34m|[m[34m/[m [36m/[m [1;32m/[m [1;33m/[m  
+* [36m/[m [1;32m/[m [1;33m/[m [33mc4bfc6e[m[33m ([m[1;31morigin/feature/historial-multimedio[m[33m)[m Amplia historial con medio e identidades opcionales y conserva acceso movil
+[36m|[m[36m/[m [1;32m/[m [1;33m/[m  
+* [1;32m/[m [1;33m/[m [33mb9a3fb8[m[33m ([m[1;31morigin/feature/paginacion-ordenamiento[m[33m)[m Pagina colecciones y agrega ordenamiento con desempate estable
+[1;32m|[m[1;32m/[m [1;33m/[m  
+* [1;33m/[m [33m3838990[m[33m ([m[1;31morigin/feature/permisos-contextuales[m[33m)[m Restringe gestion por terreno y vivienda y valida asignaciones
+[1;33m|[m[1;33m/[m  
+* [33m9c4678e[m[33m ([m[1;31morigin/feature/info-proyecto[m[33m)[m Agrega consulta publica de informacion y autores
+* [33mb655256[m[33m ([m[1;31morigin/feat/eva4-accesos-qr[m[33m, [m[1;31morigin/develop[m[33m, [m[1;32mfeat/eva4-accesos-qr[m[33m, [m[1;32mdevelop[m[33m)[m Fix in PersonaVivienda Model
+* [33md4269c6[m Database setting in settings.py fixed
+ [1;33m\[m 
+  * [33mb731696[m Setup base terminado
+* [33m60e1180[m Agent host session 027278c9-a18e-417a-aa81-7204312163ba - turn 3
+* [33m846c3a5[m Agent host session 027278c9-a18e-417a-aa81-7204312163ba - turn 3 start
+* [33m3eed2ea[m Agent host session 027278c9-a18e-417a-aa81-7204312163ba - turn 2
+* [33mec26a0d[m Agent host session 027278c9-a18e-417a-aa81-7204312163ba - turn 2 start
+* [33md3575ab[m Agent host session 027278c9-a18e-417a-aa81-7204312163ba - turn 1
+* [33m44510f8[m Agent host session 027278c9-a18e-417a-aa81-7204312163ba - turn 1 start
+* [33m39c60d7[m Agent host session 027278c9-a18e-417a-aa81-7204312163ba - baseline checkpoint
