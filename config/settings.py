@@ -155,3 +155,5 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+PROJECT_AUTHORS = [x.strip() for x in os.getenv('PROJECT_AUTHORS', 'Alan Rodriguez,Lukas Villagra').split(',') if x.strip()]

@@ -16,12 +16,14 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path,include 
+from core.views import info
 from rest_framework_simplejwt.views import (
     TokenObtainPairView,
     TokenRefreshView,
 )
 
 urlpatterns = [
+    path('api/info/', info, name='info'),
     path('admin/', admin.site.urls),
     path('api/', include('properties.urls')),
     path('api/', include('users.urls')),
@@ -30,5 +32,7 @@ urlpatterns = [
     path('api/token/', TokenObtainPairView.as_view()),
     path('api/token/refresh/', TokenRefreshView.as_view()),
 ]
+handler404 = 'core.views.error404'
+handler500 = 'core.views.error500'
 
 

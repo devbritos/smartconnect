@@ -42,7 +42,7 @@ class PuntoAccesoAPITests(APITestCase):
         self.assertEqual(self.detalle_url, f'/api/acceso/{self.punto.pk}/')
         respuesta = self.client.get(self.lista_url)
         self.assertEqual(respuesta.status_code, status.HTTP_200_OK)
-        self.assertEqual(respuesta.data, [{'id': self.punto.pk, **self.datos}])
+        self.assertEqual(respuesta.data['results'], [{'id': self.punto.pk, **self.datos}])
         respuesta = self.client.get(self.detalle_url)
         self.assertEqual(respuesta.status_code, status.HTTP_200_OK)
         self.assertEqual(respuesta.data, {'id': self.punto.pk, **self.datos})
