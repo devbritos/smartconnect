@@ -25,6 +25,7 @@ load_dotenv(BASE_DIR / ".env")  # Load environment variables from .env file
 SECRET_KEY = 'django-insecure-i^!9(u&16z1m76x8yj9q6f5)-_hy601u!*@$a8se0pe6+$$l@*'
 
 REST_FRAMEWORK = {
+    "DEFAULT_THROTTLE_RATES": {"canje_qr": "20/min"},
     'DEFAULT_AUTHENTICATION_CLASSES': [
         "rest_framework_simplejwt.authentication.JWTAuthentication",
     ],

@@ -29,7 +29,7 @@ class HistorialViewSet(ReadOnlyModelViewSet):
     def registros_autorizados(self):
         usuario = self.request.user
         return RegistroAcceso.objects.select_related('persona', 'punto_acceso').filter(
-            Q(persona=usuario) | Q(punto_acceso__terreno__administrador=usuario),
+            Q(persona=usuario) | Q(punto_acceso__terreno__administrador=usuario) | Q(solicitante=usuario),
         )
 
     def get_queryset(self):

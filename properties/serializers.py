@@ -13,7 +13,9 @@ class TerrenoSerializer(serializers.ModelSerializer):
             'ubicacion',
             'administrador',
             'estado',
+            'duracion_invitacion_minutos',
         ]
+        read_only_fields = ['duracion_invitacion_minutos']
 
 
 class ViviendaSerializer(serializers.ModelSerializer):

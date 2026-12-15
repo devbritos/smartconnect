@@ -113,3 +113,23 @@ class TerrenoViewSet(MaestroViewSet):
             | Q(puntos_acceso__autorizaciones_acceso__persona=usuario, puntos_acceso__autorizaciones_acceso__estado=True)
         ).distinct()
 
+    @action(detail=True, methods=['patch'], url_path='duracion-invitaciones')
+    @transaction.atomic
+    def duracion_invitaciones(self, request, pk=None):
+        from access_control.invitations import DuracionSerializer
+        from access_control.models import CambioDuracion
+        terreno = Terreno.objects.select_for_update().get(pk=self.get_object().pk)
+        if terreno.administrador_id != request.user.pk:
+            raise PermissionDenied('Solo el administrador del terreno modifica la duración.')
+        datos = DuracionSerializer(data=request.data)
+        datos.is_valid(raise_exception=True)
+        minutos = datos.validated_data['duracion_minutos']
+        CambioDuracion.objects.create(terreno=terreno, actor=request.user,
+                                     anterior=terreno.duracion_invitacion_minutos, nueva=minutos)
+        terreno.duracion_invitacion_minutos = minutos
+        terreno.save(update_fields=['duracion_invitacion_minutos'])
+        return Response({'id': terreno.pk, 'duracion_minutos': minutos})
+
+
+
+

@@ -1,6 +1,7 @@
 from rest_framework.routers import DefaultRouter
 from django.urls import path
 from logs.views import IntentoAccesoViewSet
+from .invitations import InvitacionViewSet, CanjeInvitacionView
 
 from .views import AutorizacionAccesoViewSet, PuntoAccesoViewSet
 
@@ -8,5 +9,9 @@ from .views import AutorizacionAccesoViewSet, PuntoAccesoViewSet
 router = DefaultRouter()
 router.register(r'acceso', PuntoAccesoViewSet, basename='acceso')
 router.register(r'autorizaciones', AutorizacionAccesoViewSet, basename='autorizacion')
+router.register(r'invitaciones', InvitacionViewSet, basename='invitacion')
 
-urlpatterns = [path('accesos/movil/', IntentoAccesoViewSet.as_view({'post': 'create'}), name='acceso-movil')] + router.urls
+urlpatterns = [
+    path('accesos/movil/', IntentoAccesoViewSet.as_view({'post': 'create'}), name='acceso-movil'),
+    path('accesos/invitacion/', CanjeInvitacionView.as_view(), name='acceso-invitacion'),
+] + router.urls

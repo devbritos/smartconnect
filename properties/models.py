@@ -5,6 +5,7 @@ from django.contrib.auth.models import AbstractUser
 # Create your models here.
 
 class Terreno(BaseModel):
+    duracion_invitacion_minutos = models.PositiveIntegerField(default=30)
     nombre = models.CharField(max_length=100)
     ubicacion = models.CharField(max_length=200)
     estado = models.BooleanField(default=True)
@@ -12,6 +13,12 @@ class Terreno(BaseModel):
     administrador = models.ForeignKey('users.Persona',
      on_delete=models.PROTECT, 
      related_name='terrenos_administrados')
+
+    class Meta:
+        constraints = [models.CheckConstraint(
+            condition=models.Q(duracion_invitacion_minutos__gte=1, duracion_invitacion_minutos__lte=1440),
+            name='terreno_duracion_1_1440',
+        )]
 
     
     def __str__(self):
