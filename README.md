@@ -1,5 +1,19 @@
 # SmartConnect — Evaluación Sumativa IV
 
+## Semillas completas para Apidog
+
+El comando recomendado para escenarios nuevos es `python manage.py seed`.
+Requiere habilitación explícita y contraseñas desde variables de entorno. Crea
+100 registros por maestro, nueve cuentas, relaciones, RFID, lector simulado,
+seis invitaciones y 38 intentos. Repetirlo conserva registros y credenciales.
+Guía: [docs/SEMILLAS.md](docs/SEMILLAS.md). Colección sin secretos:
+[docs/SmartConnect.seed.postman_collection.json](docs/SmartConnect.seed.postman_collection.json).
+
+`seed_demo` se conserva como comando histórico por compatibilidad con las cuentas
+anteriores; las secciones antiguas de este README describen ese conjunto.
+`seed` utiliza el prefijo propio `seed_`/`SC-SEED` y no convierte ni reinicia
+cuentas anteriores. No ejecutar semillas automáticamente en producción.
+
 ## Integración nueva: UID, QR y preparación de EC2
 
 Estado y contratos: [docs/EVA4.md](docs/EVA4.md).

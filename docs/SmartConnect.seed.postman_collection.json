@@ -1,0 +1,1166 @@
+{
+  "info": {
+    "name": "SmartConnect - escenarios manage.py seed",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Datos SC-SEED. Completar variables del resumen y secretos solo en entorno privado. No exportar tokens, contrasenas ni codigos QR activos. Ver docs/SEMILLAS.md."
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000",
+      "type": "string"
+    },
+    {
+      "key": "seed_password",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "lector_clave",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "lector_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "acceso_permitido",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "acceso_denegado",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "acceso_otro_terreno",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "terreno_propio",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "terreno_ajeno",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "vivienda_propia",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "vivienda_vecina",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "invitacion_nueva_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "codigo_qr_nuevo",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "token_admin",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "token_admin_otro",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "token_propietario_admin",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "token_propietario",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "token_arrendatario",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "token_conviviente",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "token_trabajador",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "token_operador",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "token_sin_permiso",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "qr_vigente_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "qr_vencida_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "qr_revocada_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "qr_utilizada_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "qr_ajustable_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "qr_puerta_incorrecta_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "codigo_qr_vigente",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "codigo_qr_vencida",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "codigo_qr_revocada",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "codigo_qr_utilizada",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "codigo_qr_ajustable",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "codigo_qr_puerta_incorrecta",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Login de cuentas seed",
+      "item": [
+        {
+          "name": "Login seed_admin",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/token/",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "200. Copiar access a token_admin en el entorno privado. No exportar secretos.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"seed_admin\", \"password\": \"{{seed_password}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login seed_admin_otro",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/token/",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "200. Copiar access a token_admin_otro en el entorno privado. No exportar secretos.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"seed_admin_otro\", \"password\": \"{{seed_password}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login seed_propietario_admin",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/token/",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "200. Copiar access a token_propietario_admin en el entorno privado. No exportar secretos.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"seed_propietario_admin\", \"password\": \"{{seed_password}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login seed_propietario",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/token/",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "200. Copiar access a token_propietario en el entorno privado. No exportar secretos.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"seed_propietario\", \"password\": \"{{seed_password}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login seed_arrendatario",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/token/",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "200. Copiar access a token_arrendatario en el entorno privado. No exportar secretos.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"seed_arrendatario\", \"password\": \"{{seed_password}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login seed_conviviente",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/token/",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "200. Copiar access a token_conviviente en el entorno privado. No exportar secretos.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"seed_conviviente\", \"password\": \"{{seed_password}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login seed_trabajador",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/token/",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "200. Copiar access a token_trabajador en el entorno privado. No exportar secretos.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"seed_trabajador\", \"password\": \"{{seed_password}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login seed_operador",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/token/",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "200. Copiar access a token_operador en el entorno privado. No exportar secretos.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"seed_operador\", \"password\": \"{{seed_password}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login seed_sin_permiso",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/token/",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "200. Copiar access a token_sin_permiso en el entorno privado. No exportar secretos.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"seed_sin_permiso\", \"password\": \"{{seed_password}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02 UID y movil",
+      "item": [
+        {
+          "name": "UID permitido trabajador sin vivienda",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/accesos/uid/",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Device {{lector_id}}:{{lector_clave}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "201 PERMITIDO. Validar intento persistido.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"uid\":\"SC-SEED-RFID-ACTIVA\",\"acceso\":{{acceso_permitido}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "UID bloqueado",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/accesos/uid/",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Device {{lector_id}}:{{lector_clave}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "201 DENEGADO.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"uid\":\"SC-SEED-RFID-BLOQUEADA\",\"acceso\":{{acceso_permitido}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Movil permitido propietario administrador",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/accesos/movil/",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "201 PERMITIDO.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_propietario_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"acceso\":{{acceso_permitido}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Movil denegado otra puerta del mismo terreno",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/accesos/movil/",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "201 DENEGADO.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_propietario_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"acceso\":{{acceso_denegado}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Movil usuario sin permiso",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/accesos/movil/",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "201 DENEGADO.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_sin_permiso}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"acceso\":{{acceso_permitido}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03 Invitaciones QR",
+      "item": [
+        {
+          "name": "Consultar QR vigente",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/invitaciones/{{qr_vigente_id}}/",
+            "header": [],
+            "description": "200. Copiar codigo_qr a codigo_qr_vigente en entorno privado. No consume.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_propietario_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar QR vencida",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/invitaciones/{{qr_vencida_id}}/",
+            "header": [],
+            "description": "200. Copiar codigo_qr a codigo_qr_vencida en entorno privado. No consume.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_propietario_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar QR revocada",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/invitaciones/{{qr_revocada_id}}/",
+            "header": [],
+            "description": "200. Copiar codigo_qr a codigo_qr_revocada en entorno privado. No consume.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_propietario_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar QR utilizada",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/invitaciones/{{qr_utilizada_id}}/",
+            "header": [],
+            "description": "200. Copiar codigo_qr a codigo_qr_utilizada en entorno privado. No consume.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_propietario_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar QR ajustable",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/invitaciones/{{qr_ajustable_id}}/",
+            "header": [],
+            "description": "200. Copiar codigo_qr a codigo_qr_ajustable en entorno privado. No consume.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_propietario_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar QR puerta_incorrecta",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/invitaciones/{{qr_puerta_incorrecta_id}}/",
+            "header": [],
+            "description": "200. Copiar codigo_qr a codigo_qr_puerta_incorrecta en entorno privado. No consume.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_propietario_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Crear invitacion nueva",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/invitaciones/",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "201. Copiar id y codigo_qr a invitacion_nueva_id y codigo_qr_nuevo. El servidor fija duracion.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_propietario_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nombre_invitado\":\"Francisca Herrera\",\"acceso\":{{acceso_permitido}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Imagen QR de invitacion nueva",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/invitaciones/{{invitacion_nueva_id}}/qr/",
+            "header": [],
+            "description": "200 SVG. No consume. Requiere JWT autorizado.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_propietario_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "QR primer canje",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/accesos/invitacion/",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "201 con resultado permitido o denegado; ver docs/SEMILLAS.md. Rechazos sin datos personales.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"codigo_qr\":\"{{codigo_qr_nuevo}}\",\"acceso\":{{acceso_permitido}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "QR segundo canje mismo codigo",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/accesos/invitacion/",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "201 con resultado permitido o denegado; ver docs/SEMILLAS.md. Rechazos sin datos personales.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"codigo_qr\":\"{{codigo_qr_nuevo}}\",\"acceso\":{{acceso_permitido}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "QR vencida",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/accesos/invitacion/",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "201 con resultado permitido o denegado; ver docs/SEMILLAS.md. Rechazos sin datos personales.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"codigo_qr\":\"{{codigo_qr_vencida}}\",\"acceso\":{{acceso_permitido}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "QR revocada",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/accesos/invitacion/",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "201 con resultado permitido o denegado; ver docs/SEMILLAS.md. Rechazos sin datos personales.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"codigo_qr\":\"{{codigo_qr_revocada}}\",\"acceso\":{{acceso_permitido}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "QR utilizada de semillas",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/accesos/invitacion/",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "201 con resultado permitido o denegado; ver docs/SEMILLAS.md. Rechazos sin datos personales.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"codigo_qr\":\"{{codigo_qr_utilizada}}\",\"acceso\":{{acceso_permitido}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "QR otra puerta no consume",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/accesos/invitacion/",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "201 con resultado permitido o denegado; ver docs/SEMILLAS.md. Rechazos sin datos personales.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"codigo_qr\":\"{{codigo_qr_puerta_incorrecta}}\",\"acceso\":{{acceso_denegado}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cambiar predeterminado a 60 minutos",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/api/terrenos/{{terreno_propio}}/duracion-invitaciones/",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "200. Solo futuras invitaciones cambian. Cambio auditado.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"duracion_minutos\":60}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Ajustar invitacion vigente a 90 minutos",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/api/invitaciones/{{qr_ajustable_id}}/duracion/",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "200 si sigue vigente; mantiene codigo y emision, genera CambioDuracion.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"duracion_minutos\":90}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Ajustar sin autoridad",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/api/invitaciones/{{qr_ajustable_id}}/duracion/",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "403. Solicitante no administra terreno.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_propietario_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"duracion_minutos\":60}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Revocar invitacion nueva",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/invitaciones/{{invitacion_nueva_id}}/revocar/",
+            "header": [],
+            "description": "Crear otra invitacion nueva antes; 200 si sigue vigente.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_propietario_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04 Historial y permisos",
+      "item": [
+        {
+          "name": "Historial pagina 1 ascendente",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/historial/?page=1&page_size=10&ordering=fecha",
+            "header": [],
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Historial pagina 2 ascendente",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/historial/?page=2&page_size=10&ordering=fecha",
+            "header": [],
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Historial descendente",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/historial/?page=1&page_size=10&ordering=-fecha",
+            "header": [],
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Operador consulta puntos de su terreno",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/acceso/",
+            "header": [],
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_operador}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Otro administrador no obtiene invitacion ajena",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/invitaciones/{{qr_vigente_id}}/",
+            "header": [],
+            "description": "404 por aislamiento contextual.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin_otro}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
