@@ -10,6 +10,7 @@ class PersonaSerializer(serializers.ModelSerializer):
     class Meta:
         model = Persona
         fields = ['id', 'username', 'email', 'first_name', 'last_name', 'rut', 'telefono', 'password']
+        extra_kwargs = {'username': {'min_length': 3}, 'first_name': {'min_length': 3}, 'last_name': {'min_length': 3}}
 
     def validate(self, attrs):
         if 'password' in attrs:

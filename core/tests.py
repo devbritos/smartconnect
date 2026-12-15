@@ -101,9 +101,11 @@ class IntegracionAPITests(APITestCase):
         self.client.force_authenticate(self.residente)
         self.comprobar_rechazos(403)
 
-    def test_credencial_inactiva_o_no_administrativa_no_permite_modificar(self):
-        self.client.force_authenticate(self.admin)
-        credencial = self.admin.credencial
+    def test_credencial_sin_vinculo_no_permite_modificar(self):
+        # El rol contextual del administrador del terreno tiene autoridad propia.
+        # Una credencial aislada de una persona sin terrenos no la otorga.
+        self.client.force_authenticate(self.residente)
+        credencial = Credencial.objects.create(persona=self.residente, tipo='ADMINISTRADOR')
         for tipo, estado in [('ADMINISTRADOR', False), ('RESIDENTE', True)]:
             with self.subTest(tipo=tipo, estado=estado):
                 credencial.tipo = tipo
@@ -165,7 +167,7 @@ class IntegracionAPITests(APITestCase):
         for nombre in ['terreno', 'vivienda', 'acceso']:
             self.assertEqual(self.client.get(reverse(f'{nombre}-list')).data['results'], [])
 
-    def test_admin_y_superusuario_consultan_todos_los_registros(self):
+    def test_admin_consulta_su_ambito_y_superusuario_maestros_globales(self):
         superusuario = Persona.objects.create_superuser(
             username='super', email='super@example.com', rut='50000000-5',
             password='ClaveSuperTemporal-2026!',
@@ -175,7 +177,11 @@ class IntegracionAPITests(APITestCase):
             for nombre, modelo, _, _, _ in self.recursos:
                 respuesta = self.client.get(reverse(f'{nombre}-list'))
                 self.assertEqual(respuesta.status_code, 200)
-                self.assertEqual(len(respuesta.data['results']), modelo.objects.count())
+                if usuario.is_superuser:
+                    self.assertEqual(respuesta.data['count'], modelo.objects.count())
+                else:
+                    esperados = {'persona': 2, 'terreno': 1, 'vivienda': 2, 'acceso': 1}
+                    self.assertEqual(respuesta.data['count'], esperados[nombre])
 
     def test_crear_cuenta_y_renovar_token_para_usarlo(self):
         self.client.force_authenticate(self.admin)

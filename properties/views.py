@@ -10,6 +10,7 @@ from core.viewsets import MaestroViewSet
 
 from .models import Terreno, Vivienda, PersonaVivienda
 from .permissions import EsAdministradorDeViviendas
+from rest_framework.exceptions import PermissionDenied
 
 # Create your views here.
 
@@ -24,7 +25,7 @@ class ViviendaViewSet(MaestroViewSet):
     def get_queryset(self):
         viviendas = super().get_queryset()
         usuario = self.request.user
-        if es_administrador(usuario):
+        if es_administrador(usuario) or usuario.terrenos_administrados.exists():
             return viviendas
         if not usuario.is_authenticated:
             return viviendas.none()
@@ -41,6 +42,11 @@ class ViviendaViewSet(MaestroViewSet):
     def asignar_persona(self, request, pk=None):
 
         vivienda = self.get_object()
+        if not request.user.is_superuser and vivienda.terreno.administrador_id != request.user.pk and not PersonaVivienda.objects.filter(
+            persona=request.user, vivienda=vivienda, estado=True,
+            rol=PersonaVivienda.Rol.PROPIETARIO_ADMINISTRADOR,
+        ).exists():
+            raise PermissionDenied('No administras esta vivienda.')
 
         if not vivienda.estado or not vivienda.terreno.estado:
             return Response(
@@ -95,7 +101,7 @@ class TerrenoViewSet(MaestroViewSet):
     def get_queryset(self):
         terrenos = super().get_queryset()
         usuario = self.request.user
-        if es_administrador(usuario):
+        if es_administrador(usuario) or usuario.terrenos_administrados.exists():
             return terrenos
         if not usuario.is_authenticated:
             return terrenos.none()
@@ -103,8 +109,7 @@ class TerrenoViewSet(MaestroViewSet):
             Q(administrador=usuario)
             | Q(viviendas__personas_vinculadas__persona=usuario,
                 viviendas__personas_vinculadas__estado=True)
+            | Q(trabajadores__persona=usuario, trabajadores__estado=True)
+            | Q(puntos_acceso__autorizaciones_acceso__persona=usuario, puntos_acceso__autorizaciones_acceso__estado=True)
         ).distinct()
-
-
-
 

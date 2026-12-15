@@ -3,6 +3,7 @@ from .models import Terreno, Vivienda, PersonaVivienda
 
 
 class TerrenoSerializer(serializers.ModelSerializer):
+    nombre = serializers.CharField(min_length=3, max_length=100)
 
     class Meta:
         model = Terreno
@@ -11,11 +12,13 @@ class TerrenoSerializer(serializers.ModelSerializer):
             'nombre',
             'ubicacion',
             'administrador',
+            'estado',
         ]
 
 
 class ViviendaSerializer(serializers.ModelSerializer):
     """Datos de una vivienda y del terreno al que pertenece."""
+    nombre = serializers.CharField(min_length=3, max_length=100)
 
     class Meta:
         model = Vivienda
@@ -43,6 +46,7 @@ class AsignarPersonaSerializer(serializers.ModelSerializer):
     def validate_rol(self, value):
 
         roles_permitidos = [
+            'PROPIETARIO_ADMINISTRADOR',
             'PROPIETARIO',
             'ARRENDATARIO',
             'CONVIVIENTE'
