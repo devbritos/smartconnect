@@ -1,0 +1,44 @@
+# Plantilla: reemplazar api.ejemplo.cl y rutas de certificados antes de usar.
+# Incluir en el bloque http de Nginx (sites-enabled/conf.d según distribución).
+limit_req_zone $binary_remote_addr zone=smartc_qr:10m rate=20r/m;
+
+server {
+    listen 80;
+    server_name api.ejemplo.cl;
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    server_name api.ejemplo.cl;
+    ssl_certificate /etc/letsencrypt/live/api.ejemplo.cl/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/api.ejemplo.cl/privkey.pem;
+    client_max_body_size 1m;
+
+    location /static/ {
+        alias /opt/smartconnect/staticfiles/;
+    }
+
+    location = /api/accesos/invitacion/ {
+        limit_req zone=smartc_qr burst=5 nodelay;
+        limit_req_status 429;
+        error_page 429 = @limite_json;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        # Sobrescribir: no confiar en X-Forwarded-For enviado por el cliente.
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_pass http://127.0.0.1:8000;
+    }
+
+    location @limite_json {
+        default_type application/json;
+        return 429 '{"detail":"Demasiados intentos. Intenta más tarde."}';
+    }
+
+    location / {
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_pass http://127.0.0.1:8000;
+    }
+}

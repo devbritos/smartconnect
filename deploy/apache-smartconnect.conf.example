@@ -1,0 +1,30 @@
+# Plantilla para Apache httpd existente en Amazon Linux.
+# Requiere módulos proxy, proxy_http, headers y ssl. Reemplazar dominio/certificados.
+# Primero verificar los VirtualHosts actuales: httpd -S. No sobrescribirlos.
+<VirtualHost *:80>
+    ServerName api.ejemplo.cl
+    Redirect permanent / https://api.ejemplo.cl/
+</VirtualHost>
+
+<VirtualHost *:443>
+    ServerName api.ejemplo.cl
+    SSLEngine on
+    SSLCertificateFile /etc/letsencrypt/live/api.ejemplo.cl/fullchain.pem
+    SSLCertificateKeyFile /etc/letsencrypt/live/api.ejemplo.cl/privkey.pem
+
+    ProxyPreserveHost On
+    ProxyRequests Off
+    ProxyErrorOverride Off
+    RequestHeader set X-Forwarded-Proto "https"
+    RequestHeader unset X-Forwarded-For
+    ProxyAddHeaders On
+    LimitRequestBody 1048576
+
+    ProxyPass /static/ !
+    Alias /static/ /opt/smartconnect/staticfiles/
+    <Directory /opt/smartconnect/staticfiles/>
+        Require all granted
+    </Directory>
+    ProxyPass / http://127.0.0.1:8000/
+    ProxyPassReverse / http://127.0.0.1:8000/
+</VirtualHost>
