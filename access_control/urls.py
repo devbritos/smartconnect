@@ -12,7 +12,6 @@ router.register(r'autorizaciones', AutorizacionAccesoViewSet, basename='autoriza
 router.register(r'invitaciones', InvitacionViewSet, basename='invitacion')
 
 urlpatterns = [
-    path('accesos/uid/'.as_view(), name='acceso-uid'),
     path('accesos/movil/', IntentoAccesoViewSet.as_view({'post': 'create'}), name='acceso-movil'),
     path('accesos/invitacion/', CanjeInvitacionView.as_view(), name='acceso-invitacion'),
 ] + router.urls
