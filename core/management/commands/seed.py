@@ -28,6 +28,12 @@ NOMBRES = ('Valentina', 'Matías', 'Camila', 'Diego', 'Antonia', 'Tomás',
 APELLIDOS = ('Soto', 'Rojas', 'Muñoz', 'Silva', 'Torres', 'Vargas',
              'Castro', 'Morales', 'Fuentes', 'Herrera')
 SECTOR = ('Los Aromos', 'Las Acacias', 'Los Olivos', 'El Maitén', 'Vista Cordillera')
+CODIGOS_SEGUROS = {
+    'blank', 'null', 'invalid', 'unique', 'unique_together', 'max_length', 'min_length',
+    'max_value', 'min_value', 'invalid_choice', 'password_too_short',
+    'password_too_similar', 'password_too_common', 'password_entirely_numeric',
+    'constraint_violated',
+}
 
 
 def rut_ficticio(numero):
@@ -50,6 +56,8 @@ class Command(BaseCommand):
             raise CommandError('Configura SMARTC_SEED_PASSWORD y SMARTC_SEED_READER_KEY (mínimo 24 caracteres).')
         self.resumen = defaultdict(lambda: {'creados': 0, 'existentes': 0})
         self.ahora = timezone.now()
+        self.contexto = 'inicio'
+        self.modelo_validado = Persona
         try:
             self.personas = self.crear_personas()
             self.maestros()
@@ -57,15 +65,35 @@ class Command(BaseCommand):
             self.credenciales()
             self.invitaciones()
             self.historial()
-        except (ValidationError, MultipleObjectsReturned) as error:
-            # No mostrar valores de campos, códigos QR ni hashes en los errores.
-            raise CommandError('Datos de semillas incompatibles o ambiguos; se revirtió toda la carga.') from error
+        except ValidationError as error:
+            raise CommandError(
+                f'Validación fallida en {self.contexto}: {self.diagnostico_seguro(error)}. '
+                'Se revirtió toda la carga.'
+            ) from None
+        except MultipleObjectsReturned:
+            raise CommandError(
+                f'Registros ambiguos en {self.contexto}: hay varias coincidencias para una clave de semillas. '
+                'Se revirtió toda la carga.'
+            ) from None
         self.imprimir_resumen()
+
+    def diagnostico_seguro(self, error):
+        """Solo nombres de campos conocidos y códigos permitidos, nunca valores/messages/params."""
+        campos = {f.name for f in self.modelo_validado._meta.fields} | {'__all__', 'password'}
+        errores = error.error_dict if hasattr(error, 'error_dict') else {'password': error.error_list}
+        detalles = []
+        for campo, lista in errores.items():
+            nombre = campo if campo in campos else '__all__'
+            codigos = sorted({e.code if e.code in CODIGOS_SEGUROS else 'invalid' for e in lista})
+            detalles.append(f'{nombre} [{", ".join(codigos)}]')
+        return '; '.join(detalles)
 
     def contar(self, modelo, creado):
         self.resumen[modelo._meta.label]['creados' if creado else 'existentes'] += 1
 
     def obtener(self, modelo, *, clave, datos=None, referencias=None):
+        self.contexto = modelo._meta.label
+        self.modelo_validado = modelo
         objeto, creado = modelo.objects.get_or_create(**clave, defaults=datos or {})
         for campo, esperado in (referencias or {}).items():
             if getattr(objeto, campo) != esperado:
@@ -78,6 +106,8 @@ class Command(BaseCommand):
     def crear_personas(self):
         personas = {}
         for i in range(1, 101):
+            self.contexto = 'users.Persona'
+            self.modelo_validado = Persona
             rol = ROLES[i - 1] if i <= len(ROLES) else f'persona_{i:03d}'
             username = f'seed_{rol}'
             rut = rut_ficticio(91000000 + i)
@@ -96,7 +126,9 @@ class Command(BaseCommand):
                 datos['creada_por'] = personas[responsable]
             if i <= len(ROLES):
                 # Validar antes de persistir; el valor procede exclusivamente del entorno.
+                self.contexto = 'SMARTC_SEED_PASSWORD (validadores de contraseña)'
                 validate_password(self.password, user=Persona(rut=rut, **datos))
+                self.contexto = 'users.Persona'
             persona, nueva = Persona.objects.get_or_create(rut=rut, defaults=datos)
             if nueva:
                 if i <= len(ROLES):

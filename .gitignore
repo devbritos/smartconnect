@@ -5,3 +5,10 @@ __pycache__/
 *.sqlite3
 .pytest_cache/
 staticfiles/
+
+/core/management/commands/seed.py
+/core/test_seed.py
+/docs/SEMILLAS.md
+/SmartConnect.postman_collection.json
+/invitacion_qr.svg
+/test_concurrencia.py

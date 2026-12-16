@@ -8,6 +8,7 @@ from django.apps import apps
 from django.core.cache import cache
 from django.core.management import call_command
 from django.core.management.base import CommandError
+from django.core.exceptions import ValidationError
 from django.test import TestCase
 from django.utils import timezone
 from rest_framework.test import APIClient
@@ -37,6 +38,40 @@ def foto():
 
 
 class SeedSeguridadTests(TestCase):
+    def test_error_de_password_indica_codigo_sin_exponer_secreto(self):
+        entorno = entorno_prueba()
+        entorno['SMARTC_SEED_PASSWORD'] = '123'
+        with self.assertRaises(CommandError) as capturado:
+            cargar(entorno)
+        mensaje = str(capturado.exception)
+        self.assertIn('SMARTC_SEED_PASSWORD', mensaje)
+        self.assertIn('password_too_short', mensaje)
+        self.assertNotIn(entorno['SMARTC_SEED_PASSWORD'], mensaje)
+        self.assertEqual(Persona.objects.count(), 0)
+
+    def test_error_de_modelo_indica_campo_sin_imprimir_valores(self):
+        secreto = secrets.token_urlsafe(36)
+        error = ValidationError({'email': ValidationError(secreto, code='invalid', params={'value': secreto})})
+        with patch('core.management.commands.seed.Persona.full_clean', side_effect=error):
+            with self.assertRaises(CommandError) as capturado:
+                cargar(entorno_prueba())
+        mensaje = str(capturado.exception)
+        self.assertIn('users.Persona', mensaje)
+        self.assertIn('email [invalid]', mensaje)
+        self.assertNotIn(secreto, mensaje)
+        self.assertIsNone(capturado.exception.__cause__)
+        self.assertEqual(Persona.objects.count(), 0)
+
+    def test_error_ambiguo_indica_modelo_y_revierte_la_carga(self):
+        admin = Persona.objects.create_user(username='ajeno', email='ajeno@example.invalid', rut='12345678-5')
+        for _ in range(2):
+            Terreno.objects.create(nombre='SC-SEED-001 Condominio Los Aromos', administrador=admin)
+        antes = foto()
+        with self.assertRaises(CommandError) as capturado:
+            cargar(entorno_prueba())
+        self.assertIn('Registros ambiguos en properties.Terreno', str(capturado.exception))
+        self.assertTrue(antes == foto())
+
     def test_requiere_habilitacion_y_secretos_antes_de_escribir(self):
         for entorno in ({}, {'SMARTC_SEED_ENABLED': '1'},
                         {'SMARTC_SEED_ENABLED': '1', 'SMARTC_SEED_PASSWORD': '123',

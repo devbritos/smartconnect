@@ -39,6 +39,9 @@ python manage.py seed
 
 El comando falla sin habilitación, con secretos ausentes o con contraseña inválida,
 y devuelve un error claro si hay colisiones de identidad o relaciones ambiguas.
+Una validación fallida indica el modelo/campo y códigos seguros como
+`password_too_short`, `password_too_common` o `unique`, sin incluir el valor
+rechazado. No hace falta compartir `.env` ni usar `--traceback` para diagnosticarla.
 La operación completa usa `transaction.atomic`: un conflicto revierte toda la carga.
 El resumen muestra creados/existentes por modelo, usuarios e IDs reales, sin claves,
 tokens, hashes de contraseña ni códigos QR. No se deben suponer IDs consecutivos.
